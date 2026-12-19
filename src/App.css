@@ -1,0 +1,45 @@
+#root { min-height: 100svh; }
+
+.profile-page {
+  min-height: 100svh;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: radial-gradient(circle at 10% 10%, color-mix(in oklch, var(--primary) 5%, transparent), transparent 35%), var(--background);
+}
+
+.page-shell { max-width: 1000px; margin: 0 auto; }
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.wordmark, .eyebrow, .art-caption, .page-note { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; }
+.wordmark { color: var(--foreground); }
+.eyebrow, .page-note { color: var(--muted-foreground); }
+.intro { margin: clamp(3rem, 8vw, 6.5rem) 0 2rem; }
+.intro h1 { margin: 0.5rem 0 0.75rem; color: var(--foreground); font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 600; letter-spacing: -0.065em; line-height: 1.05; }
+.intro > p:last-child { color: var(--muted-foreground); font-size: clamp(0.95rem, 2vw, 1.1rem); }
+
+.profile-card { display: grid; grid-template-columns: minmax(260px, 0.85fr) 1.15fr; gap: 0; padding: 0; border-radius: 1.5rem; overflow: hidden; }
+.profile-art { position: relative; display: grid; place-items: center; min-height: 390px; overflow: hidden; isolation: isolate; background: #d5e5d5; color: #214637; }
+.art-orbit { position: absolute; width: 360px; aspect-ratio: 1; border: 1px solid #21463738; border-radius: 50%; }
+.orbit-one { transform: translate(-23%, -21%); }
+.orbit-two { transform: translate(28%, 26%) scale(0.8); }
+.monogram { position: relative; display: grid; place-items: center; width: 172px; aspect-ratio: 1; border: 1px solid #21463755; border-radius: 50%; background: #eff5ebaa; box-shadow: 0 20px 60px #21463725; font-size: 3.5rem; font-weight: 500; letter-spacing: -0.08em; }
+.art-caption { position: absolute; bottom: 1.75rem; left: 1.75rem; font-size: 0.6rem; }
+.profile-details { display: flex; flex-direction: column; justify-content: center; padding: clamp(2rem, 5vw, 3.75rem) 0; }
+.profile-details [data-slot='card-header'], .profile-details [data-slot='card-content'] { padding-inline: clamp(2rem, 5vw, 3.75rem); }
+.profile-details [data-slot='card-header'] { gap: 0; }
+.profile-details h2 { margin: 0.75rem 0 0; font-size: clamp(2rem, 4vw, 3.1rem); font-weight: 600; letter-spacing: -0.055em; line-height: 1.08; }
+.role { margin-top: 0.75rem; color: var(--muted-foreground); font-size: 1.05rem; }
+.bio { max-width: 36ch; margin: 1.75rem 0 2.25rem; color: var(--muted-foreground); line-height: 1.7; }
+.skills-section { padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.skills-list { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.skills-list [data-slot='badge'] { height: auto; padding: 0.5rem 0.8rem; font-size: 0.8rem; }
+.page-note { margin: 1.5rem 0 0; text-align: right; }
+
+@media (max-width: 640px) {
+  .intro { margin-bottom: 1.5rem; }
+  .profile-card { grid-template-columns: 1fr; }
+  .profile-art { min-height: 250px; }
+  .monogram { width: 130px; font-size: 2.7rem; }
+  .art-caption { bottom: 1.25rem; left: 1.25rem; }
+  .profile-details { padding: 2rem 0; }
+  .bio { margin: 1.5rem 0 2rem; }
+  .page-note { text-align: center; }
+}
