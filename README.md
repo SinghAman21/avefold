@@ -49,3 +49,18 @@ bun run preview
 The build type-checks the project and writes the production files to `dist/`. Open the preview URL to inspect the result.
 
 To check gestures, keyboard focus, and clipboard behavior, load a fresh page with motion enabled and run the contents of [profile.check.js](tests/profile.check.js) in the browser console.
+
+## Browser tests
+
+With Node.js and Bun installed, download the Playwright browsers once and run the suite.
+
+```sh
+bunx playwright install chromium firefox webkit
+bun run test
+```
+
+On Linux, if Playwright reports missing system libraries, run `bunx playwright install-deps` with administrator privileges.
+
+Playwright starts Vite on port 5186 and runs [six tests](tests/profile.spec.ts) in Chromium, Firefox, and WebKit. They cover desktop content, theme persistence, keyboard focus with reduced motion, contact actions, mobile taps, and drag recovery. Mobile tests use a simulated touch viewport. Clipboard success and denial are simulated, and external links are checked without visiting them.
+
+For a single browser, run `bun run test --project=chromium`. Failed tests save screenshots, videos, and traces under `test-results/`.
