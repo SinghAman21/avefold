@@ -200,9 +200,10 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
     const card = cardRef.current!
     const inner = innerRef.current!
     const ctx = canvas.getContext("2d")!
+    const clip = card.querySelector<HTMLElement>('.clip')!
     const light = foil(inner)
     let cw = 0, ch = 0, ringR = 0, clipH = 0, sw = 0, lowLen = 0, arm = 0
-    const N = 14
+    const N = 24
 
     let pts: Pt[] = []
     let links: Link[] = []
@@ -335,11 +336,16 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
     }
 
     const metal = (x0: number, y0: number, x1: number, y1: number) => {
+      const glint = (Math.sin(pts[iB].x / W * Math.PI + spin.a) + 1) / 2
       const g = ctx.createLinearGradient(x0, y0, x1, y1)
-      g.addColorStop(0, "#f4efe4")
-      g.addColorStop(0.45, "#b9b0a0")
-      g.addColorStop(0.55, "#8f8778")
-      g.addColorStop(1, "#ece6da")
+      g.addColorStop(0, "#77766f")
+      g.addColorStop(0.18, "#e0dcd2")
+      g.addColorStop(0.38, "#99988f")
+      g.addColorStop(0.48, "#fbfaf4")
+      g.addColorStop(0.5, `rgba(255,255,255,${0.55 + glint * 0.4})`)
+      g.addColorStop(0.57, "#aaa99f")
+      g.addColorStop(0.8, "#e9e6dd")
+      g.addColorStop(1, "#706f69")
       return g
     }
 
@@ -381,13 +387,24 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       ctx.lineTo(13 * u, -12.5 * u)
       ctx.stroke()
 
-      // split ring
-      ctx.setTransform(dpr, 0, 0, dpr, T.x * dpr, (T.y + ringR * 0.8) * dpr)
-      ctx.lineWidth = Math.max(2.5, ringR * 0.38)
-      ctx.strokeStyle = metal(-ringR, -ringR, ringR, ringR)
-      ctx.beginPath()
-      ctx.arc(0, 0, ringR, 0, Math.PI * 2)
-      ctx.stroke()
+      // Layer the wire's shaded underside, polished face and bevel around the swivel.
+      ctx.save()
+      ctx.setTransform(dpr, 0, 0, dpr, T.x * dpr, (T.y + ringR * .8) * dpr)
+      ctx.rotate(-ang)
+      ctx.scale(1 - .24 * Math.sin(spin.a) ** 2, 1)
+      const wire = ringR * .4
+      const loop = (offset: number, width: number, finish: string | CanvasGradient) => {
+        ctx.beginPath()
+        ctx.arc(0, offset, ringR, 0, Math.PI * 2)
+        ctx.lineWidth = width
+        ctx.strokeStyle = finish
+        ctx.stroke()
+      }
+      const reflection = Math.sin(spin.a + ang) * ringR * .5
+      loop(wire * .25, wire * 1.2, '#313339')
+      loop(0, wire, metal(-ringR + reflection, -ringR, ringR + reflection, ringR))
+      loop(-wire * .18, wire * .18, '#ffffffbb')
+      ctx.restore()
     }
 
     const place = () => {
@@ -396,7 +413,14 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       const swing = swingAngle(T, C)
       card.style.transform =
         "translate3d(" + (T.x - cw / 2).toFixed(2) + "px," + (T.y + ringR).toFixed(2) + "px,0) rotate(" + (-swing).toFixed(4) + "rad)"
-      inner.style.transform = "perspective(1100px) rotateY(" + spin.a.toFixed(4) + "rad)"
+      clip.style.transform = `perspective(1100px) rotateY(${spin.a}rad)`
+      clip.style.setProperty('--glint', `${50 + 40 * Math.sin(spin.a + swing)}%`)
+      // Keep the artwork facing forward even if a browser flattens the 3D layers.
+      const facingBack = Math.cos(spin.a) < 0
+      const face = facingBack ? 'back' : 'front'
+      if (inner.dataset.face !== face) inner.dataset.face = face
+      const angle = spin.a - (facingBack ? Math.PI : 0)
+      inner.style.transform = `perspective(1100px) rotateY(${angle}rad)`
       light.update(
         .48 + Math.sin(spin.a) * .5 + swing * .5 + (T.x - W / 2) / cw,
         .42 + (T.y - homeY) / cw,
@@ -436,8 +460,16 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       card.style.cursor = "grabbing"
     }
     const onMove = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return
       const [x, y] = local(e)
+      if (!drag) {
+        if (reduced || e.pointerType !== 'mouse' || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+        const center = pts[iC]
+        center.px -= (x - W / 2) * .00012
+        center.py -= (y - H / 2) * .00006
+        wake()
+        return
+      }
+      if (e.pointerId !== drag.id) return
       drag.tx = Math.max(cw * .25, Math.min(W - cw * .25, x + drag.ox))
       drag.ty = Math.max(40, Math.min(H - ch * .6, y + drag.oy))
       if (Math.hypot(x - drag.sx, y - drag.sy) > 5) drag.moved = true
@@ -551,7 +583,13 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
             flipRef.current()
           }
         }}>
-        <div className="clip" />
+        <div className="clip" aria-hidden="true">
+          <i /><i />
+          <span className="clasp" />
+          <span className="clasp rear" />
+          <span className="hinge" />
+          <span className="hinge rear" />
+        </div>
         <div ref={innerRef} className="rotor">
           <div className="face front" inert={showBack}>{front}</div>
           <div className="face reverse" inert={!showBack}>{back}</div>
