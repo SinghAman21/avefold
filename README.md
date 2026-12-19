@@ -1,36 +1,51 @@
-# AveFold profile
+# AveFold profile card
 
-A responsive profile badge built with Vite, React, TypeScript, Tailwind CSS, and shadcn/ui. The page uses a hanging lanyard, an AveFold wordmark with a metallic finish, and an interactive dot background.
+Aman Singh’s responsive profile takes the form of a hanging ID badge. The front shows his role and technical skills. Flip it over to read his bio, copy his email, or open his portfolio and résumé.
 
-The artwork uses custom letter shapes. The page uses the closest open font selected from its rounded geometric forms, Poppins. Font files and their Open Font License are in `src/assets/fonts/`.
+Built with React, TypeScript, Vite, Tailwind CSS, and shadcn/ui.
 
-## Edit the content
+## Run locally
 
-All profile details are in [`src/content/profile.ts`](src/content/profile.ts). Change the name, role, location, headline, bio, email, skills, portfolio URL, or resume URL there. The header, card, mail link, and copy button all use those values.
+Install [Bun](https://bun.sh/), then run these commands from the project root.
 
-Replace [`src/assets/avefold-wordmark.png`](src/assets/avefold-wordmark.png) to change the logo. Keep the image's transparent background and 564 × 150 aspect ratio so the metallic canvas follows its shape. The artwork is imported by `src/content/profile.ts`. Change `logoAlt` there if the company name changes. Update the page title and description in `index.html` when changing the name or role.
-
-The card markup is in `src/components/profile/ProfileBadge.tsx`. Its contact and clipboard controls are in `src/components/profile/Contact.tsx`. The dot renderer and its motion settings are in `src/components/profile/Dots.tsx`. Shared page styles are in `src/App.css`, lanyard physics are in `src/components/ui/lanyard-badge.tsx`, and the metal effect is in `src/lib/foil.ts`.
-
-The design briefs and original wordmark effect reference are in `plans/`.
-
-## Interaction
-
-Drag the badge to swing it. The metallic reflection responds to its position and rotation. Tap the badge, drag horizontally at least 70 pixels, or use **Flip card** and **Show profile** to turn it over. Enter and Space work on the focused badge and buttons. Vertical swipes scroll the page.
-
-The dots follow a fine pointer, sway subtly while it rests, and return home when it leaves. Touch devices show the still grid. Reduced motion disables the swing and dot movement and makes the button flip instant.
-
-The back links to the portfolio and resume. **Copy email** confirms a successful copy for two seconds. If clipboard access fails, the address remains selectable and linked to a mail app. The light and dark toggle stores an explicit choice in local storage and otherwise follows the system preference.
-
-## Run and verify
-
-Requires [Bun](https://bun.sh/).
-
-```bash
+```sh
 bun install
 bun run dev
-bun run lint
-bun run build
 ```
 
-The production build is written to `dist/`. Run `bun run preview` to inspect it. For the gesture, focus, and clipboard self-check, run the contents of `tests/profile.check.js` in the browser console on a fresh page with motion enabled.
+Open the local URL printed in the terminal.
+
+## Try the card
+
+- Drag the badge and release it to watch it swing. The reflections on the wordmark and metal clips shift as the badge moves.
+- Tap the badge, drag it horizontally at least 70 pixels, or use the flip button to switch sides. With the badge focused, press Enter or Space.
+- Choose light or dark mode. The page starts with your system preference and remembers your choice in this browser.
+- Move the pointer across the background. Nearby dots move away and gently sway while the pointer rests. Touch devices show a still grid.
+
+With reduced motion enabled, the badge stays still, flips are instant, and the dots stop moving.
+
+## Customize the profile
+
+| What to change | Where to edit |
+| --- | --- |
+| Name, role, skills, bio, email, links, and logo alt text | [profile.ts](src/content/profile.ts) |
+| Wordmark | Replace [avefold-wordmark.png](src/assets/avefold-wordmark.png) with a transparent PNG at the same 564 × 150 proportions |
+| Page title, description, and sharing metadata | [index.html](index.html) |
+| Browser icon and sharing image | [favicon.svg](public/favicon.svg) and [banner.png](public/banner.png) |
+| Card layout and contact controls | [ProfileBadge.tsx](src/components/profile/ProfileBadge.tsx) and [Contact.tsx](src/components/profile/Contact.tsx) |
+| Badge motion and metallic reflections | [lanyard-badge.tsx](src/components/ui/lanyard-badge.tsx), [foil.ts](src/lib/foil.ts), and [App.css](src/App.css) |
+| Dot spacing, repulsion, and sway | [Dots.tsx](src/components/profile/Dots.tsx) |
+
+The [fonts directory](src/assets/fonts/) contains Poppins and its license. The [plans directory](plans/) holds the design briefs and original wordmark reference.
+
+## Verify the build
+
+```sh
+bun run lint
+bun run build
+bun run preview
+```
+
+The build type-checks the project and writes the production files to `dist/`. Open the preview URL to inspect the result.
+
+To check gestures, keyboard focus, and clipboard behavior, load a fresh page with motion enabled and run the contents of [profile.check.js](tests/profile.check.js) in the browser console.

@@ -200,6 +200,7 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
     const card = cardRef.current!
     const inner = innerRef.current!
     const ctx = canvas.getContext("2d")!
+    const buckle = root.querySelector<HTMLElement>('.upper-buckle')!
     const clip = card.querySelector<HTMLElement>('.clip')!
     const light = foil(inner)
     let cw = 0, ch = 0, ringR = 0, clipH = 0, sw = 0, lowLen = 0, arm = 0
@@ -260,6 +261,7 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       sw = Math.max(14, Math.round(cw * .095))
       lowLen = sw * 2.2
       arm = ringR * 2 + clipH + ch * .55
+      buckle.style.width = cw + 'px'
       card.style.width = cw + 'px'
       card.style.height = ch + ringR + clipH * .6 + 'px'
       inner.style.top = ringR + clipH * .6 + 'px'
@@ -363,29 +365,8 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       const B = pts[iB]
       const T = pts[iT]
       const ang = Math.atan2(T.x - B.x, T.y - B.y)
-      const u = sw / 20
-      ctx.setTransform(dpr, 0, 0, dpr, B.x * dpr, B.y * dpr)
-      ctx.rotate(-ang)
-      ctx.shadowColor = "rgba(0,0,0,0.3)"
-      ctx.shadowBlur = 6 * dpr
-      ctx.shadowOffsetY = 2 * dpr
-      ctx.fillStyle = metal(-16 * u, 0, 16 * u, 0)
-      ctx.beginPath()
-      ctx.roundRect(-15 * u, -14 * u, 30 * u, 17 * u, 3 * u)
-      ctx.fill()
-      ctx.beginPath()
-      ctx.roundRect(-11 * u, 1 * u, 22 * u, 15 * u, [2 * u, 2 * u, 6 * u, 6 * u])
-      ctx.fill()
-      ctx.shadowColor = "transparent"
-      ctx.fillStyle = "rgba(40,36,30,0.55)"
-      ctx.fillRect(-10 * u, -9 * u, 20 * u, 2.2 * u)
-      ctx.fillRect(-5 * u, 6 * u, 10 * u, 3 * u)
-      ctx.strokeStyle = "rgba(255,255,255,0.6)"
-      ctx.lineWidth = 0.8 * u
-      ctx.beginPath()
-      ctx.moveTo(-13 * u, -12.5 * u)
-      ctx.lineTo(13 * u, -12.5 * u)
-      ctx.stroke()
+      buckle.style.transform = `translate3d(${B.x - cw / 2}px, ${B.y}px, 0) rotate(${-ang}rad)`
+      buckle.style.setProperty('--glint', `${50 + 40 * Math.sin(spin.a + ang)}%`)
 
       // Layer the wire's shaded underside, polished face and bevel around the swivel.
       ctx.save()
@@ -575,6 +556,10 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
   return (
     <section ref={rootRef} className="lanyard" aria-label="Profile badge">
       <canvas ref={canvasRef} aria-hidden="true" />
+      <div className="upper-buckle" aria-hidden="true">
+        <span className="clasp" />
+        <span className="hinge" />
+      </div>
       <div ref={cardRef} className="badge-body" tabIndex={0}
         aria-label="Drag to swing, press Enter to flip" role="group"
         onKeyDown={e => {
