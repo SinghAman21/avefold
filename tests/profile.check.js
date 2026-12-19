@@ -29,7 +29,7 @@
     })
     copy.click()
     await tick()
-    check(value === 'work.singhaman@gmail.com' && copy.innerText.includes('Copied email'), 'copy')
+    check(value === document.querySelector('.contact a').textContent && copy.innerText.includes('Copied email'), 'copy')
     navigator.clipboard.writeText = async () => { throw Error('denied') }
     copy.click()
     await tick()

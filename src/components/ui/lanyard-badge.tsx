@@ -175,7 +175,12 @@ function usePrefersReducedMotion() {
 }
 
 
-export default function LanyardBadge({ front, back }: { front: React.ReactNode; back: React.ReactNode }) {
+export interface LanyardBadgeProps {
+  front: React.ReactNode
+  back: React.ReactNode
+}
+
+export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const cardRef = React.useRef<HTMLDivElement | null>(null)
