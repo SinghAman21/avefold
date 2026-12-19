@@ -2,6 +2,8 @@
 
 A responsive profile badge built with Vite, React, TypeScript, Tailwind CSS, and shadcn/ui. The page uses a hanging lanyard, an AveFold wordmark with a metallic finish, and an interactive dot background.
 
+The artwork uses custom letter shapes. The page uses the closest open font selected from its rounded geometric forms, Poppins. Font files and their Open Font License are in `src/assets/fonts/`.
+
 ## Edit the content
 
 All profile details are in [`src/content/profile.ts`](src/content/profile.ts). Change the name, role, location, headline, bio, email, skills, portfolio URL, or resume URL there. The header, card, mail link, and copy button all use those values.

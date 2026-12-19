@@ -120,6 +120,7 @@ li + li::before { content: '/'; margin-right: 6cqw; color: #9f9fa3 }
 .contact a { user-select: text; font-size: 5.6cqw; letter-spacing: -.04em }
 #root .contact button { margin-top: 2cqw; width: 100%; color: #191a1d; background: #faf9f6 }
 nav { border-top: 1px solid #ffffff38; padding-top: 3cqw; justify-content: space-between }
+nav a { text-decoration: underline; text-underline-offset: 4px }
 a { gap: 4px; cursor: pointer; min-height: 44px }
 a:hover { text-decoration: underline; text-underline-offset: 4px }
 a svg { width: 17px }

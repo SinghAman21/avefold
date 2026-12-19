@@ -56,7 +56,7 @@ function swingAngle(top: Pt, bottom: Pt) {
 }
 // #endregion
 
-const DISPLAY = '"Oswald", "Bebas Neue", "Arial Narrow", Impact, sans-serif'
+const DISPLAY = '"Poppins", sans-serif'
 
 
 /** A mandala: rings, petals, a bead circle and a flower in the middle. */
@@ -238,6 +238,11 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
     }
 
     let homeY = 0
+    const refreshStrap = () => {
+      const opts = { color: '#191a1d', ink: '#dedbd5', text: 'AveFold', label: 'AVEFOLD' }
+      strapTex = makeStrap(strandRest * N + 4, sw, dpr, opts)
+      plainTex = makeStrap(lowLen + 4, sw * .8, dpr, { ...opts, plain: true })
+    }
     let initialized = false
     const build = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -282,11 +287,7 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       strandRest = l.rest
 
 
-      if (ctx) {
-        const opts = { color: '#191a1d', ink: '#dedbd5', text: 'AveFold', label: 'AVEFOLD' }
-        strapTex = makeStrap(strandRest * N + 4, sw, dpr, opts)
-        plainTex = makeStrap(lowLen + 4, sw * .8, dpr, { ...opts, plain: true })
-      }
+      refreshStrap()
       if (reduced || initialized) {
         for (let i = 0; i < 900; i++) {
           integrate(pts, STEP, GRAVITY, 0.98)
@@ -515,10 +516,17 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       wake()
     }
     resize()
+    let disposed = false
+    document.fonts.load('700 20px Poppins').then(() => {
+      if (disposed || !sw) return
+      refreshStrap()
+      draw()
+    })
     const observer = new ResizeObserver(resize)
     observer.observe(root)
     window.addEventListener('resize', resize)
     return () => {
+      disposed = true
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('resize', resize)
       card.removeEventListener("lostpointercapture", onUp)
