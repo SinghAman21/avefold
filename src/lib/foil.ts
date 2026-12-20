@@ -2,9 +2,14 @@
 export function foil(inner: HTMLElement) {
   const logo = inner.querySelector('img')!
   const canvas = inner.querySelector('canvas')!
+  const name = inner.querySelector<HTMLElement>('.wordmark span')
   const ctx = canvas.getContext('2d')
   if (!ctx) return { update() {}, dispose() {} }
   const { width, height } = canvas;
+  const mask = document.createElement('canvas')
+  mask.width = width
+  mask.height = height
+  const maskCtx = mask.getContext('2d')!
   const pixels = ctx.createImageData(width, height);
   const shading = new Float32Array(width * height)
   const surface = new Float32Array(width * height);
@@ -62,18 +67,40 @@ export function foil(inner: HTMLElement) {
       }
     }
     ctx.putImageData(pixels, 0, 0);
-    // Retain the source artwork's folded-metal shading and transparent counters.
+    // Mask the shared foil field to the centered logo and optional company name.
+    const label = name?.textContent?.trim() || ''
+    maskCtx.clearRect(0, 0, width, height)
+    maskCtx.textBaseline = 'middle'
+    maskCtx.fillStyle = '#fff'
+    const scaleX = width / canvas.offsetWidth
+    const scaleY = height / canvas.offsetHeight
+    const boxWidth = logo.offsetWidth * scaleX
+    const boxHeight = logo.offsetHeight * scaleY
+    const fit = Math.min(boxWidth / logo.naturalWidth, boxHeight / logo.naturalHeight)
+    maskCtx.drawImage(logo,
+      logo.offsetLeft * scaleX + (boxWidth - logo.naturalWidth * fit) / 2,
+      logo.offsetTop * scaleY + (boxHeight - logo.naturalHeight * fit) / 2,
+      logo.naturalWidth * fit, logo.naturalHeight * fit)
+    if (label && name) {
+      const style = getComputedStyle(name)
+      maskCtx.font = `${style.fontWeight} ${parseFloat(style.fontSize) * scaleX}px ${style.fontFamily}`
+      maskCtx.fillText(label, name.offsetLeft * scaleX,
+        (name.offsetTop + name.offsetHeight / 2) * scaleY)
+    }
     ctx.globalCompositeOperation = 'multiply';
-    ctx.drawImage(logo, 0, 0, width, height);
+    ctx.drawImage(mask, 0, 0);
     ctx.globalCompositeOperation = 'destination-in';
-    ctx.drawImage(logo, 0, 0, width, height);
+    ctx.drawImage(mask, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     canvas.hidden = false;
     logo.style.opacity = '0';
+    if (name) name.style.opacity = '0'
   }
 
 
   logo.addEventListener('load', draw)
+  let disposed = false
+  document.fonts.load('600 83px Poppins').then(() => { if (!disposed) draw() })
   draw()
   return {
     update(nextX: number, nextY: number) {
@@ -82,6 +109,6 @@ export function foil(inner: HTMLElement) {
       y = nextY
       draw()
     },
-    dispose() { logo.removeEventListener('load', draw) }
+    dispose() { disposed = true; logo.removeEventListener('load', draw) }
   }
 }

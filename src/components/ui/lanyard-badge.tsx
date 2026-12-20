@@ -176,11 +176,12 @@ function usePrefersReducedMotion() {
 
 
 export interface LanyardBadgeProps {
+  companyName: string
   front: React.ReactNode
   back: React.ReactNode
 }
 
-export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
+export default function LanyardBadge({ companyName, front, back }: LanyardBadgeProps) {
   const rootRef = React.useRef<HTMLElement | null>(null)
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const cardRef = React.useRef<HTMLDivElement | null>(null)
@@ -241,7 +242,8 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
 
     let homeY = 0
     const refreshStrap = () => {
-      const opts = { color: '#191a1d', ink: '#dedbd5', text: 'AveFold', label: 'AVEFOLD' }
+      const name = companyName.trim() || 'Company'
+      const opts = { color: '#191a1d', ink: '#dedbd5', text: name, label: name.toUpperCase() }
       strapTex = makeStrap(strandRest * N + 4, sw, dpr, opts)
       plainTex = makeStrap(lowLen + 4, sw * .8, dpr, { ...opts, plain: true })
     }
@@ -551,7 +553,7 @@ export default function LanyardBadge({ front, back }: LanyardBadgeProps) {
       card.removeEventListener("pointercancel", onUp)
       light.dispose()
     }
-  }, [reduced])
+  }, [reduced, companyName])
 
   return (
     <section ref={rootRef} className="lanyard" aria-label="Profile badge">

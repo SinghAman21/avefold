@@ -16,6 +16,20 @@ test("desktop profile shows the logo, role and technical skills", async ({ page 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test("wordmark preserves wide and square logo proportions", async ({ page }) => {
+  for (const asset of ["avefold-wordmark.png", "actrun-logo.png"]) {
+    const logo = page.locator(".wordmark img");
+    await logo.evaluate((img: HTMLImageElement, file) => new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error(`Could not load ${file}`));
+      img.src = `/src/assets/${file}`;
+    }), asset);
+    const ratioError = await logo.evaluate((img: HTMLImageElement) =>
+      Math.abs(img.offsetWidth / img.offsetHeight - img.naturalWidth / img.naturalHeight));
+    expect(ratioError).toBeLessThan(0.05);
+  }
+});
+
 test("theme choice survives a reload and can be reversed", async ({ page }) => {
   const root = page.locator("html");
   await page.getByRole("button", { name: "Switch to dark mode" }).click();

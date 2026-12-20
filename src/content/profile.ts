@@ -1,4 +1,6 @@
 import logo from "@/assets/avefold-wordmark.png";
+// import logo from "@/assets/actrun-logo.png";
+
 
 export const profile = {
   name: "Aman Singh",
@@ -11,7 +13,9 @@ export const profile = {
   portfolio: "https://singhaman.me/",
   resume: "https://singhaman.me/resume",
   logo,
-  logoAlt: "AveFold",
+  logoAlt: "Avefold",
+  companyName: "Avefold",
+  showCompanyNameOnCard: false,
 };
 
 export type Profile = typeof profile;

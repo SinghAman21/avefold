@@ -8,11 +8,13 @@ type ProfileBadgeProps = { profile: Profile };
 export default function ProfileBadge({ profile }: ProfileBadgeProps) {
   return (
     <LanyardBadge
+      companyName={profile.companyName}
       front={
         <>
           <div className="wordmark">
             <img src={profile.logo} alt={profile.logoAlt} draggable={false} />
-            <canvas width="564" height="150" hidden aria-hidden="true" />
+            <canvas width="700" height="150" hidden aria-hidden="true" />
+            {profile.showCompanyNameOnCard && profile.companyName && <span>{profile.companyName}</span>}
           </div>
           <svg className="waves" viewBox="0 0 320 140" aria-hidden="true">
             {Array.from({ length: 38 }, (_, i) => (
